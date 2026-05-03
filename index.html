@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LATA VISUALS — Générateur</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --noir: #080808;
+    --dore: #C9A84C;
+    --dore-light: rgba(201,168,76,0.15);
+    --dore-border: rgba(201,168,76,0.35);
+    --blanc: #ffffff;
+    --gris: #1a1a1a;
+    --gris2: #2a2a2a;
+    --gris3: #3a3a3a;
+    --text-muted: rgba(255,255,255,0.5);
+    --text-body: rgba(255,255,255,0.82);
+  }
+
+  body {
+    background: var(--noir);
+    color: var(--blanc);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* HEADER */
+  header {
+    border-bottom: 1px solid rgba(201,168,76,0.2);
+    padding: 20px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px;
+    letter-spacing: 0.12em;
+    color: var(--blanc);
+  }
+
+  .logo span { color: var(--dore); }
+
+  .logo-sub {
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .header-badge {
+    background: var(--dore-light);
+    border: 1px solid var(--dore-border);
+    color: var(--dore);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 6px 16px;
+  }
+
+  /* MAIN LAYOUT */
+  main {
+    display: grid;
+    grid-template-columns: 420px 1fr;
+    flex: 1;
+    gap: 0;
+  }
+
+  /* PANEL GAUCHE */
+  .panel-left {
+    border-right: 1px solid rgba(255,255,255,0.06);
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    overflow-y: auto;
+  }
+
+  .section-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--dore);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(201,168,76,0.2);
+  }
+
+  /* FORMAT TOGGLE */
+  .format-toggle {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .format-btn {
+    background: var(--gris);
+    border: 1px solid var(--gris3);
+    color: var(--text-muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .format-btn .icon {
+    font-size: 20px;
+    line-height: 1;
+  }
+
+  .format-btn:hover { border-color: var(--dore-border); color: var(--blanc); }
+
+  .format-btn.active {
+    background: var(--dore-light);
+    border-color: var(--dore);
+    color: var(--dore);
+  }
+
+  /* DROP ZONE */
+  .drop-zone {
+    border: 1.5px dashed var(--gris3);
+    padding: 32px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    background: var(--gris);
+  }
+
+  .drop-zone:hover, .drop-zone.drag-over {
+    border-color: var(--dore);
+    background: var(--dore-light);
+  }
+
+  .drop-zone input { display: none; }
+
+  .drop-icon { font-size: 28px; margin-bottom: 10px; }
+
+  .drop-text {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  .drop-text strong { color: var(--dore); font-weight: 500; }
+
+  .drop-preview {
+    width: 100%;
+    height: 160px;
+    object-fit: cover;
+    display: none;
+    margin-top: 12px;
+  }
+
+  /* FORM FIELDS */
+  .field { display: flex; flex-direction: column; gap: 8px; }
+
+  .field label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .field input, .field textarea, .field select {
+    background: var(--gris);
+    border: 1px solid var(--gris3);
+    color: var(--blanc);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    padding: 10px 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    resize: vertical;
+  }
+
+  .field input:focus, .field textarea:focus, .field select:focus {
+    border-color: var(--dore);
+  }
+
+  .field textarea { min-height: 80px; line-height: 1.6; }
+
+  .field select option { background: #1a1a1a; }
+
+  /* TOGGLE SWIPE */
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: var(--gris);
+    border: 1px solid var(--gris3);
+  }
+
+  .toggle-label {
+    font-size: 13px;
+    color: var(--text-body);
+  }
+
+  .toggle {
+    position: relative;
+    width: 40px;
+    height: 22px;
+    cursor: pointer;
+  }
+
+  .toggle input { display: none; }
+
+  .toggle-track {
+    position: absolute;
+    inset: 0;
+    background: var(--gris3);
+    border-radius: 11px;
+    transition: background 0.2s;
+  }
+
+  .toggle input:checked + .toggle-track { background: var(--dore); }
+
+  .toggle-thumb {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    background: white;
+    border-radius: 50%;
+    transition: transform 0.2s;
+  }
+
+  .toggle input:checked ~ .toggle-thumb { transform: translateX(18px); }
+
+  /* BTN GENERATE */
+  .btn-generate {
+    background: var(--dore);
+    color: var(--noir);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 16px;
+    border: none;
+    cursor: pointer;
+    width: 100%;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+
+  .btn-generate:hover { opacity: 0.9; }
+  .btn-generate:active { transform: scale(0.99); }
+
+  /* PANEL DROIT — PREVIEW */
+  .panel-right {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    gap: 24px;
+    background: #0d0d0d;
+  }
+
+  .preview-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #preview-canvas {
+    display: block;
+    max-width: 100%;
+    max-height: 70vh;
+    border: 1px solid rgba(201,168,76,0.2);
+    object-fit: contain;
+  }
+
+  .empty-state {
+    text-align: center;
+    color: var(--text-muted);
+  }
+
+  .empty-state .big-icon { font-size: 48px; margin-bottom: 16px; opacity: 0.3; }
+  .empty-state p { font-size: 14px; line-height: 1.7; }
+
+  /* BTN DOWNLOAD */
+  .btn-download {
+    background: transparent;
+    border: 1px solid var(--dore-border);
+    color: var(--dore);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 12px 32px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: none;
+  }
+
+  .btn-download:hover {
+    background: var(--dore-light);
+    border-color: var(--dore);
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--gris3); }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">LATA <span>VISUALS</span></div>
+    <div class="logo-sub">Générateur de visuels</div>
+  </div>
+  <div class="header-badge">Studio · @lata_visuals</div>
+</header>
+
+<main>
+  <!-- PANEL GAUCHE -->
+  <div class="panel-left">
+
+    <!-- FORMAT -->
+    <div>
+      <div class="section-label">Format</div>
+      <div class="format-toggle">
+        <button class="format-btn active" data-format="post" onclick="setFormat('post')">
+          <span class="icon">⬛</span>
+          Post 1:1
+        </button>
+        <button class="format-btn" data-format="story" onclick="setFormat('story')">
+          <span class="icon">📱</span>
+          Story 9:16
+        </button>
+      </div>
+    </div>
+
+    <!-- PHOTO -->
+    <div>
+      <div class="section-label">Photo</div>
+      <div class="drop-zone" id="drop-zone" onclick="document.getElementById('photo-input').click()">
+        <input type="file" id="photo-input" accept="image/*" onchange="handlePhoto(this)">
+        <div class="drop-icon">🖼️</div>
+        <div class="drop-text">
+          <strong>Clique ou glisse</strong> ta photo ici<br>
+          JPG, PNG — qualité max recommandée
+        </div>
+        <img id="drop-preview" class="drop-preview" alt="preview">
+      </div>
+    </div>
+
+    <!-- TEXTES -->
+    <div>
+      <div class="section-label">Textes</div>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="field">
+          <label>Badge tag (optionnel)</label>
+          <input type="text" id="tag" placeholder="ex: 📲 Suivi photo tournoi">
+        </div>
+        <div class="field">
+          <label>Titre — ligne 1</label>
+          <input type="text" id="headline1" placeholder="ex: Tu veux des photos">
+        </div>
+        <div class="field">
+          <label>Titre — ligne 2 <span style="color:var(--dore);font-size:10px;">(en doré)</span></label>
+          <input type="text" id="headline2" placeholder="ex: de toi en compétition ?">
+        </div>
+        <div class="field">
+          <label>Texte corps</label>
+          <textarea id="body" placeholder="ex: Tennis, padel ou autre sport — je propose un suivi photo personnalisé..."></textarea>
+        </div>
+        <div class="field" id="cta-field">
+          <label>Bouton CTA (optionnel)</label>
+          <input type="text" id="cta" placeholder="ex: 💬 Contacte-moi sur WhatsApp">
+        </div>
+      </div>
+    </div>
+
+    <!-- OPTIONS -->
+    <div>
+      <div class="section-label">Options</div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div class="toggle-row">
+          <span class="toggle-label">Indicateur Swipe →</span>
+          <label class="toggle">
+            <input type="checkbox" id="show-swipe" checked>
+            <div class="toggle-track"></div>
+            <div class="toggle-thumb"></div>
+          </label>
+        </div>
+        <div class="toggle-row">
+          <span class="toggle-label">Footer @lata_visuals</span>
+          <label class="toggle">
+            <input type="checkbox" id="show-footer" checked>
+            <div class="toggle-track"></div>
+            <div class="toggle-thumb"></div>
+          </label>
+        </div>
+        <div class="toggle-row">
+          <span class="toggle-label">Coins dorés</span>
+          <label class="toggle">
+            <input type="checkbox" id="show-corners" checked>
+            <div class="toggle-track"></div>
+            <div class="toggle-thumb"></div>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- GENERATE -->
+    <button class="btn-generate" onclick="generateVisual()">⚡ Générer le visuel</button>
+
+  </div>
+
+  <!-- PANEL DROIT -->
+  <div class="panel-right">
+    <div class="preview-wrapper" id="preview-wrapper">
+      <div class="empty-state" id="empty-state">
+        <div class="big-icon">✦</div>
+        <p>Configure tes textes,<br>charge ta photo,<br>et génère ton visuel.</p>
+      </div>
+      <canvas id="preview-canvas" style="display:none;"></canvas>
+    </div>
+    <button class="btn-download" id="btn-download" onclick="downloadVisual()">⬇ Télécharger le PNG</button>
+  </div>
+</main>
+
+<script>
+  let currentFormat = 'post';
+  let photoImg = null;
+  let lastBlob = null;
+
+  function setFormat(fmt) {
+    currentFormat = fmt;
+    document.querySelectorAll('.format-btn').forEach(b => b.classList.remove('active'));
+    document.querySelector(`[data-format="${fmt}"]`).classList.add('active');
+    // Swipe visible seulement en post
+    document.getElementById('show-swipe').parentElement.parentElement.style.display = fmt === 'post' ? 'flex' : 'none';
+  }
+
+  function handlePhoto(input) {
+    const file = input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        photoImg = img;
+        const preview = document.getElementById('drop-preview');
+        preview.src = e.target.result;
+        preview.style.display = 'block';
+        document.querySelector('.drop-icon').style.display = 'none';
+        document.querySelector('.drop-text').style.display = 'none';
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // Drag & drop
+  const dz = document.getElementById('drop-zone');
+  dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag-over'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
+  dz.addEventListener('drop', e => {
+    e.preventDefault();
+    dz.classList.remove('drag-over');
+    const file = e.dataTransfer.files[0];
+    if (file && file.type.startsWith('image/')) {
+      const input = document.getElementById('photo-input');
+      const dt = new DataTransfer();
+      dt.items.add(file);
+      input.files = dt.files;
+      handlePhoto(input);
+    }
+  });
+
+  function drawRoundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+    const words = text.split(' ');
+    let line = '';
+    let lines = [];
+    for (let w of words) {
+      const test = line + w + ' ';
+      if (ctx.measureText(test).width > maxWidth && line !== '') {
+        lines.push(line.trim());
+        line = w + ' ';
+      } else {
+        line = test;
+      }
+    }
+    lines.push(line.trim());
+    lines.forEach((l, i) => ctx.fillText(l, x, y + i * lineHeight));
+    return lines.length;
+  }
+
+  function generateVisual() {
+    const isStory = currentFormat === 'story';
+    const W = 1080;
+    const H = isStory ? 1920 : 1080;
+
+    const canvas = document.getElementById('preview-canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+
+    // Fond noir
+    ctx.fillStyle = '#080808';
+    ctx.fillRect(0, 0, W, H);
+
+    // Photo
+    if (photoImg) {
+      const scale = Math.max(W / photoImg.width, H / photoImg.height);
+      const sw = photoImg.width * scale;
+      const sh = photoImg.height * scale;
+      const sx = (W - sw) / 2;
+      const sy = isStory ? 0 : (H - sh) / 2;
+      ctx.drawImage(photoImg, sx, sy, sw, sh);
+    }
+
+    // Overlay bas
+    const overlayH = isStory ? 780 : 460;
+    const grad = ctx.createLinearGradient(0, H - overlayH, 0, H);
+    grad.addColorStop(0, 'rgba(8,8,8,0)');
+    grad.addColorStop(0.4, 'rgba(8,8,8,0.88)');
+    grad.addColorStop(1, 'rgba(8,8,8,0.98)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, H - overlayH, W, overlayH);
+
+    // Si story, léger overlay haut
+    if (isStory) {
+      const gradTop = ctx.createLinearGradient(0, 0, 0, 250);
+      gradTop.addColorStop(0, 'rgba(8,8,8,0.5)');
+      gradTop.addColorStop(1, 'rgba(8,8,8,0)');
+      ctx.fillStyle = gradTop;
+      ctx.fillRect(0, 0, W, 250);
+    }
+
+    const pad = 56;
+    const dore = '#C9A84C';
+    const showCorners = document.getElementById('show-corners').checked;
+    const showSwipe = document.getElementById('show-swipe').checked && !isStory;
+    const showFooter = document.getElementById('show-footer').checked;
+
+    // Coins dorés
+    if (showCorners) {
+      const cs = 40; const cm = 32; const cw = 1.5;
+      ctx.strokeStyle = dore; ctx.lineWidth = cw;
+      // TL
+      ctx.beginPath(); ctx.moveTo(cm + cs, cm); ctx.lineTo(cm, cm); ctx.lineTo(cm, cm + cs); ctx.stroke();
+      // TR
+      ctx.beginPath(); ctx.moveTo(W - cm - cs, cm); ctx.lineTo(W - cm, cm); ctx.lineTo(W - cm, cm + cs); ctx.stroke();
+      // BL
+      ctx.beginPath(); ctx.moveTo(cm + cs, H - cm); ctx.lineTo(cm, H - cm); ctx.lineTo(cm, H - cm - cs); ctx.stroke();
+      // BR
+      ctx.beginPath(); ctx.moveTo(W - cm - cs, H - cm); ctx.lineTo(W - cm, H - cm); ctx.lineTo(W - cm, H - cm - cs); ctx.stroke();
+    }
+
+    // Contenu texte
+    const tag = document.getElementById('tag').value.trim();
+    const h1 = document.getElementById('headline1').value.trim();
+    const h2 = document.getElementById('headline2').value.trim();
+    const body = document.getElementById('body').value.trim();
+    const cta = document.getElementById('cta').value.trim();
+
+    let curY = H - (isStory ? 80 : 56) - 10;
+
+    // CTA
+    if (cta) {
+      const ctaH = 60; const ctaW = Math.min(600, ctx.measureText(cta).width + 100);
+      ctx.font = '600 18px DM Sans';
+      const tw = ctx.measureText(cta).width;
+      const ctaActualW = tw + 70;
+      const ctaX = pad; const ctaY = curY - ctaH;
+      ctx.fillStyle = dore;
+      ctx.fillRect(ctaX, ctaY, ctaActualW, ctaH);
+      ctx.fillStyle = '#080808';
+      ctx.font = '600 18px DM Sans';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(cta, ctaX + 20, ctaY + ctaH / 2);
+      curY = ctaY - 28;
+    }
+
+    // Body text
+    if (body) {
+      ctx.font = '300 26px DM Sans';
+      ctx.fillStyle = 'rgba(255,255,255,0.82)';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      const maxW = W - pad * 2 - 80;
+      const lh = 40;
+      const lines = body.split('\n');
+      let totalLines = 0;
+      const allLines = [];
+      for (const line of lines) {
+        const words = line.split(' ');
+        let cur = '';
+        for (let w of words) {
+          const test = cur + w + ' ';
+          if (ctx.measureText(test).width > maxW && cur !== '') {
+            allLines.push(cur.trim()); cur = w + ' ';
+          } else { cur = test; }
+        }
+        allLines.push(cur.trim());
+      }
+      const textH = allLines.length * lh;
+      const startY = curY - textH;
+      allLines.forEach((l, i) => ctx.fillText(l, pad, startY + i * lh));
+      curY = startY - 22;
+    }
+
+    // Divider doré
+    ctx.strokeStyle = dore; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(pad, curY); ctx.lineTo(pad + 60, curY); ctx.stroke();
+    curY -= 22;
+
+    // Headline
+    const headlineSize = isStory ? 86 : 72;
+    const lineH = headlineSize * 0.98;
+
+    if (h2) {
+      ctx.font = `normal ${headlineSize}px Bebas Neue`;
+      ctx.fillStyle = dore;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillText(h2, pad, curY);
+      curY -= lineH;
+    }
+
+    if (h1) {
+      ctx.font = `normal ${headlineSize}px Bebas Neue`;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(h1, pad, curY);
+      curY -= lineH * 0.3;
+    }
+
+    // Tag badge
+    if (tag) {
+      curY -= 12;
+      ctx.font = '500 13px DM Sans';
+      const tagW = ctx.measureText(tag).width + 40;
+      const tagH = 32; const tagY = curY - tagH;
+      // Background badge
+      ctx.fillStyle = 'rgba(201,168,76,0.12)';
+      ctx.fillRect(pad, tagY, tagW, tagH);
+      ctx.strokeStyle = 'rgba(201,168,76,0.4)'; ctx.lineWidth = 1;
+      ctx.strokeRect(pad + 0.5, tagY + 0.5, tagW - 1, tagH - 1);
+      // Dot
+      ctx.beginPath(); ctx.arc(pad + 14, tagY + tagH / 2, 3, 0, Math.PI * 2);
+      ctx.fillStyle = dore; ctx.fill();
+      // Text
+      ctx.fillStyle = dore;
+      ctx.textBaseline = 'middle';
+      ctx.fillText(tag, pad + 24, tagY + tagH / 2);
+    }
+
+    // Swipe indicator
+    if (showSwipe) {
+      const sy = H - (isStory ? 80 : 62);
+      ctx.font = '500 11px DM Sans';
+      ctx.fillStyle = 'rgba(255,255,255,0.55)';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('SWIPE', W / 2 - 30, sy);
+      ctx.strokeStyle = 'rgba(201,168,76,0.6)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(W / 2 - 4, sy); ctx.lineTo(W / 2 + 26, sy); ctx.stroke();
+      // Flèche
+      ctx.fillStyle = 'rgba(201,168,76,0.7)';
+      ctx.beginPath();
+      ctx.moveTo(W / 2 + 26, sy - 4);
+      ctx.lineTo(W / 2 + 32, sy);
+      ctx.lineTo(W / 2 + 26, sy + 4);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Footer
+    if (showFooter) {
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'alphabetic';
+      ctx.font = `normal 18px Bebas Neue`;
+      ctx.fillStyle = 'rgba(201,168,76,0.7)';
+      ctx.fillText('LATA.VISUALS', W - pad, H - (isStory ? 80 : 62));
+      ctx.font = '400 10px DM Sans';
+      ctx.fillStyle = 'rgba(255,255,255,0.3)';
+      ctx.letterSpacing = '0.2em';
+      ctx.fillText('@lata_visuals', W - pad, H - (isStory ? 62 : 46));
+    }
+
+    // Affichage
+    document.getElementById('empty-state').style.display = 'none';
+    canvas.style.display = 'block';
+    document.getElementById('btn-download').style.display = 'inline-block';
+
+    // Scale preview
+    const maxPreviewH = window.innerHeight * 0.7;
+    const maxPreviewW = document.querySelector('.panel-right').clientWidth - 80;
+    const scaleH = maxPreviewH / H;
+    const scaleW = maxPreviewW / W;
+    const s = Math.min(scaleH, scaleW, 1);
+    canvas.style.width = (W * s) + 'px';
+    canvas.style.height = (H * s) + 'px';
+  }
+
+  function downloadVisual() {
+    const canvas = document.getElementById('preview-canvas');
+    const fmt = currentFormat === 'story' ? 'story' : 'post';
+    const a = document.createElement('a');
+    a.download = `latavisuals_${fmt}_${Date.now()}.png`;
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+  }
+</script>
+</body>
+</html>
